@@ -2,6 +2,16 @@
 
 Neon window border customizer for Windows 11. Recolors the border around every open app window using the native DWM per-window border API — no hooks, no injection, no overlays. Runs quietly from the system tray.
 
+## Tutorial
+
+![BorderFX tutorial preview](media/tutorial-preview.gif)
+
+Full walkthrough video: [media/tutorial.mp4](media/tutorial.mp4)
+
+<video src="media/tutorial.mp4" controls width="700"></video>
+
+> **GitHub tip:** GitHub doesn't play repo-relative videos inline. To get an embedded player on your GitHub README, open the README in GitHub's web editor and drag `media/tutorial.mp4` into it — GitHub uploads it and inserts an auto-embedding link. The GIF preview above renders inline everywhere either way.
+
 ## Requirements
 
 - Windows 11 (build 22000+) — Windows 10 does not expose `DWMWA_BORDER_COLOR`

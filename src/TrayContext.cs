@@ -11,6 +11,8 @@ public class TrayContext : ApplicationContext
     readonly BorderEngine engine;
     readonly AppSettings settings;
     readonly ToolStripMenuItem enableItem;
+    readonly System.Windows.Forms.Timer showPoll = new() { Interval = 250 };
+    volatile bool showRequested;
     SettingsForm? form;
 
     public TrayContext()
@@ -49,9 +51,19 @@ public class TrayContext : ApplicationContext
         };
         tray.DoubleClick += (_, _) => ShowSettings();
 
+        showPoll.Tick += (_, _) =>
+        {
+            if (!showRequested) return;
+            showRequested = false;
+            ShowSettings();
+        };
+        showPoll.Start();
+
         if (settings.Enabled) engine.Start();
         ShowSettings();
     }
+
+    public void RequestShowSettings() => showRequested = true;
 
     void ShowSettings()
     {
@@ -63,6 +75,8 @@ public class TrayContext : ApplicationContext
 
     void ExitApp()
     {
+        showPoll.Stop();
+        showPoll.Dispose();
         engine.Dispose();
         tray.Visible = false;
         tray.Dispose();
