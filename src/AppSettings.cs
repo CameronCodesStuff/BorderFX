@@ -35,6 +35,7 @@ public class AppSettings
     public int Speed { get; set; } = 55;
     public int Thickness { get; set; } = 4;
     public int Glow { get; set; } = 70;
+    public bool ShowOnFullscreen { get; set; } = true;
     public bool ActiveOverride { get; set; } = false;
     public string ActiveColor { get; set; } = "#FFFFFF";
     public List<string> GradientColors { get; set; } = new() { "#00E5FF", "#7C4DFF", "#FF2D95", "#FF6B35" };

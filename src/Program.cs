@@ -51,6 +51,7 @@ static class Program
         }
 
         ApplicationConfiguration.Initialize();
+        try { Native.SetPreferredAppMode(2); } catch { }
 
         if (Environment.OSVersion.Version.Build < 22000)
         {

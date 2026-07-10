@@ -102,4 +102,10 @@ internal static class Native
 
     [DllImport("gdi32.dll")]
     public static extern bool DeleteObject(IntPtr obj);
+
+    [DllImport("uxtheme.dll", EntryPoint = "#135")]
+    public static extern int SetPreferredAppMode(int mode);
+
+    [DllImport("uxtheme.dll", CharSet = CharSet.Unicode)]
+    public static extern int SetWindowTheme(IntPtr hWnd, string appName, string? subIdList);
 }

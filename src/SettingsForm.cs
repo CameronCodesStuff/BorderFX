@@ -49,12 +49,13 @@ public class SettingsForm : Form
     readonly List<Button> modeButtons = new();
     readonly ToolTip tips = new();
 
+    Panel content = null!;
     Panel preview = null!;
     Label modeDesc = null!;
     TrackBar speedBar = null!, thickBar = null!, glowBar = null!;
     Panel primarySwatch = null!, secondarySwatch = null!, activeSwatch = null!;
     FlowLayoutPanel gradientFlow = null!;
-    CheckBox activeCheck = null!, startupCheck = null!;
+    CheckBox activeCheck = null!, startupCheck = null!, fullscreenCheck = null!;
     Button toggleBtn = null!;
     Color previewColor = Color.Cyan;
 
@@ -64,14 +65,24 @@ public class SettingsForm : Form
         s = engine.Settings;
 
         Text = "BorderFX";
-        ClientSize = new Size(452, 792);
-        FormBorderStyle = FormBorderStyle.FixedSingle;
-        MaximizeBox = false;
+        ClientSize = new Size(474, 700);
+        MinimumSize = new Size(492, 420);
+        FormBorderStyle = FormBorderStyle.Sizable;
+        MaximizeBox = true;
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Bg;
         ForeColor = Fg;
         Font = new Font("Segoe UI", 9.5f);
         Icon = AppIcons.Get();
+
+        content = new Panel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Bg,
+            AutoScroll = true,
+            AutoScrollMinSize = new Size(452, 862)
+        };
+        Controls.Add(content);
 
         Build();
         engine.ColorTick += OnColorTick;
@@ -83,6 +94,7 @@ public class SettingsForm : Form
         base.OnHandleCreated(e);
         uint dark = 1;
         Native.DwmSetWindowAttribute(Handle, Native.DWMWA_USE_IMMERSIVE_DARK_MODE, ref dark, sizeof(uint));
+        try { Native.SetWindowTheme(content.Handle, "DarkMode_Explorer", null); } catch { }
     }
 
     void OnColorTick(Color c)
@@ -101,9 +113,9 @@ public class SettingsForm : Form
             BackColor = Color.Transparent,
             Image = AppIcons.Get().ToBitmap()
         };
-        Controls.Add(logo);
+        content.Controls.Add(logo);
 
-        Controls.Add(new Label
+        content.Controls.Add(new Label
         {
             Text = "BORDER FX",
             Font = new Font("Segoe UI", 17f, FontStyle.Bold),
@@ -111,7 +123,7 @@ public class SettingsForm : Form
             AutoSize = true,
             Location = new Point(66, 12)
         });
-        Controls.Add(new Label
+        content.Controls.Add(new Label
         {
             Text = "window border customizer",
             ForeColor = Dim,
@@ -127,7 +139,7 @@ public class SettingsForm : Form
             s.Save();
             UpdateToggle();
         };
-        Controls.Add(toggleBtn);
+        content.Controls.Add(toggleBtn);
         UpdateToggle();
 
         preview = new Panel { Location = new Point(20, 62), Size = new Size(412, 78), BackColor = Bg };
@@ -135,9 +147,9 @@ public class SettingsForm : Form
         typeof(Panel).GetProperty("DoubleBuffered",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
             .SetValue(preview, true);
-        Controls.Add(preview);
+        content.Controls.Add(preview);
 
-        Controls.Add(Section("EFFECT", 148));
+        content.Controls.Add(Section("EFFECT", 148));
         int cols = 3, bw = 132, bh = 30, gap = 6;
         for (int i = 0; i < Modes.Length; i++)
         {
@@ -164,7 +176,7 @@ public class SettingsForm : Form
             };
             tips.SetToolTip(btn, m.Desc);
             modeButtons.Add(btn);
-            Controls.Add(btn);
+            content.Controls.Add(btn);
         }
 
         int afterGrid = 168 + (Modes.Length + cols - 1) / cols * (bh + gap) + 6;
@@ -175,7 +187,7 @@ public class SettingsForm : Form
             ForeColor = Dim,
             Font = new Font("Segoe UI", 8.75f)
         };
-        Controls.Add(modeDesc);
+        content.Controls.Add(modeDesc);
         UpdateModeButtons();
 
         int sy = afterGrid + 40;
@@ -198,23 +210,23 @@ public class SettingsForm : Form
         thickReset.FlatAppearance.MouseOverBackColor = Panel3;
         tips.SetToolTip(thickReset, "Reset thickness to default (4)");
         thickReset.Click += (_, _) => thickBar.Value = 4;
-        Controls.Add(thickReset);
+        content.Controls.Add(thickReset);
         thickReset.BringToFront();
 
         int cy = sy + 66;
-        Controls.Add(Section("COLORS", cy));
+        content.Controls.Add(Section("COLORS", cy));
         primarySwatch = Swatch(new Point(20, cy + 22), ColorUtil.Parse(s.PrimaryColor), c => { s.PrimaryColor = ColorUtil.ToHex(c); s.Save(); });
-        Controls.Add(primarySwatch);
-        Controls.Add(SwatchLabel("Primary", 60, cy + 30));
+        content.Controls.Add(primarySwatch);
+        content.Controls.Add(SwatchLabel("Primary", 60, cy + 30));
         secondarySwatch = Swatch(new Point(152, cy + 22), ColorUtil.Parse(s.SecondaryColor), c => { s.SecondaryColor = ColorUtil.ToHex(c); s.Save(); });
-        Controls.Add(secondarySwatch);
-        Controls.Add(SwatchLabel("Secondary", 192, cy + 30));
+        content.Controls.Add(secondarySwatch);
+        content.Controls.Add(SwatchLabel("Secondary", 192, cy + 30));
         activeSwatch = Swatch(new Point(300, cy + 22), ColorUtil.Parse(s.ActiveColor), c => { s.ActiveColor = ColorUtil.ToHex(c); s.Save(); });
-        Controls.Add(activeSwatch);
-        Controls.Add(SwatchLabel("Active", 340, cy + 30));
+        content.Controls.Add(activeSwatch);
+        content.Controls.Add(SwatchLabel("Active", 340, cy + 30));
 
         int py = cy + 66;
-        Controls.Add(Section("PRESETS", py));
+        content.Controls.Add(Section("PRESETS", py));
         for (int i = 0; i < Presets.Length; i++)
         {
             var p = Presets[i];
@@ -226,11 +238,11 @@ public class SettingsForm : Form
                 primarySwatch.BackColor = p;
                 s.Save();
             };
-            Controls.Add(sw);
+            content.Controls.Add(sw);
         }
 
         int gy = py + 66;
-        Controls.Add(Section("CUSTOM GRADIENT   (click: edit \u00b7 right-click: remove)", gy));
+        content.Controls.Add(Section("CUSTOM GRADIENT   (click: edit \u00b7 right-click: remove)", gy));
         gradientFlow = new FlowLayoutPanel
         {
             Location = new Point(20, gy + 22),
@@ -238,20 +250,32 @@ public class SettingsForm : Form
             BackColor = Bg,
             WrapContents = false
         };
-        Controls.Add(gradientFlow);
+        content.Controls.Add(gradientFlow);
         RebuildGradient();
 
         int ky = gy + 68;
+        fullscreenCheck = new CheckBox
+        {
+            Text = "Show Focus FX on fullscreen && maximized windows",
+            Checked = s.ShowOnFullscreen,
+            ForeColor = Fg,
+            AutoSize = true,
+            Location = new Point(22, ky)
+        };
+        tips.SetToolTip(fullscreenCheck, "Untick to hide Ripple / Comet / Spectrum Ring / Sparkle when a window fills the screen");
+        fullscreenCheck.CheckedChanged += (_, _) => { s.ShowOnFullscreen = fullscreenCheck.Checked; s.Save(); };
+        content.Controls.Add(fullscreenCheck);
+
         activeCheck = new CheckBox
         {
             Text = "Focused window always uses the Active color",
             Checked = s.ActiveOverride,
             ForeColor = Fg,
             AutoSize = true,
-            Location = new Point(22, ky)
+            Location = new Point(22, ky + 26)
         };
         activeCheck.CheckedChanged += (_, _) => { s.ActiveOverride = activeCheck.Checked; s.Save(); };
-        Controls.Add(activeCheck);
+        content.Controls.Add(activeCheck);
 
         startupCheck = new CheckBox
         {
@@ -259,12 +283,12 @@ public class SettingsForm : Form
             Checked = IsStartupEnabled(),
             ForeColor = Fg,
             AutoSize = true,
-            Location = new Point(22, ky + 26)
+            Location = new Point(22, ky + 52)
         };
         startupCheck.CheckedChanged += (_, _) => SetStartup(startupCheck.Checked);
-        Controls.Add(startupCheck);
+        content.Controls.Add(startupCheck);
 
-        var resetBtn = FlatButton("Reset borders to Windows default", new Point(20, ky + 60), new Size(412, 38));
+        var resetBtn = FlatButton("Reset borders to Windows default", new Point(20, ky + 86), new Size(412, 38));
         resetBtn.Click += (_, _) =>
         {
             engine.Stop();
@@ -272,12 +296,12 @@ public class SettingsForm : Form
             s.Save();
             UpdateToggle();
         };
-        Controls.Add(resetBtn);
+        content.Controls.Add(resetBtn);
     }
 
     TrackBar Slider(string label, int x, int y, int min, int max, int val, Action<int> onChange)
     {
-        Controls.Add(new Label
+        content.Controls.Add(new Label
         {
             Text = label,
             ForeColor = Dim,
@@ -296,7 +320,7 @@ public class SettingsForm : Form
             Size = new Size(136, 32)
         };
         bar.ValueChanged += (_, _) => onChange(bar.Value);
-        Controls.Add(bar);
+        content.Controls.Add(bar);
         return bar;
     }
 

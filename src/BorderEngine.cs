@@ -164,6 +164,12 @@ public class BorderEngine : IDisposable
             return;
         }
 
+        if (!Settings.ShowOnFullscreen && IsFullscreen(r))
+        {
+            HideOverlay();
+            return;
+        }
+
         overlay ??= new OverlayWindow();
         if (canvas == null || canvas.Width != w || canvas.Height != h)
         {
@@ -201,6 +207,19 @@ public class BorderEngine : IDisposable
             if (IsTarget(h)) targets.Add(h);
             return true;
         }, IntPtr.Zero);
+    }
+
+    static bool IsFullscreen(Native.RECT r)
+    {
+        var rect = Rectangle.FromLTRB(r.Left, r.Top, r.Right, r.Bottom);
+        var screen = Screen.FromRectangle(rect);
+        var b = screen.Bounds;
+        var w = screen.WorkingArea;
+        bool coversBounds = rect.Left <= b.Left + 2 && rect.Top <= b.Top + 2 &&
+                            rect.Right >= b.Right - 2 && rect.Bottom >= b.Bottom - 2;
+        bool coversWork = rect.Left <= w.Left + 2 && rect.Top <= w.Top + 2 &&
+                          rect.Right >= w.Right - 2 && rect.Bottom >= w.Bottom - 2;
+        return coversBounds || coversWork;
     }
 
     static bool IsTarget(IntPtr h)
