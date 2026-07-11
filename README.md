@@ -12,7 +12,7 @@ Full walkthrough video: [media/tutorial.mp4](media/tutorial.mp4)
 
 > **GitHub tip:** GitHub doesn't play repo-relative videos inline. To get an embedded player on your GitHub README, open the README in GitHub's web editor and drag `media/tutorial.mp4` into it — GitHub uploads it and inserts an auto-embedding link. The GIF preview above renders inline everywhere either way.
 
-## Requirements
+## Requirements (Or run the exe in realeses)
 
 - Windows 11 (build 22000+) — Windows 10 does not expose `DWMWA_BORDER_COLOR`
 - .NET 10 SDK to build
