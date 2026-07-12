@@ -10,8 +10,6 @@ Full walkthrough video: [media/tutorial.mp4](media/tutorial.mp4)
 
 <video src="media/tutorial.mp4" controls width="700"></video>
 
-> **GitHub tip:** GitHub doesn't play repo-relative videos inline. To get an embedded player on your GitHub README, open the README in GitHub's web editor and drag `media/tutorial.mp4` into it — GitHub uploads it and inserts an auto-embedding link. The GIF preview above renders inline everywhere either way.
-
 ## Requirements (Or run the exe in realeses)
 
 - Windows 11 (build 22000+) — Windows 10 does not expose `DWMWA_BORDER_COLOR`
@@ -24,13 +22,6 @@ Run `build-setup.bat` from the project root. It publishes BorderFX as a self-con
 ```
 dist\BorderFX-Setup.exe
 ```
-
-The installer is a dark-themed WinForms app of its own:
-
-- installs to `%LocalAppData%\Programs\BorderFX` by default (no admin needed), path is changeable
-- optional Start Menu shortcut, desktop shortcut, and launch-at-startup
-- registers in Settings > Apps > Installed apps with a working uninstaller (`uninstall.exe --uninstall`)
-- uninstall kills the app, removes shortcuts + startup entry + settings, and deletes itself
 
 ### Alternative: Inno Setup
 
